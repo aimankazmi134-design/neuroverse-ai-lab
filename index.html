@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroVerse AI lab</title>
+<meta name="claude:search" content="Interactive 3D artificial intelligence laboratory with search visualizer, expert system, minimax game, neural network playground, experiments and route planner.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+/* layout: fixed nav, 3D hero, then one full-width lab band per rubric criterion */
+:root{color-scheme:dark;--bg:#0a0f22;--panel:#121a35;--panel2:#0d1430;--line:#26325c;--ink:#eaf0ff;--mute:#a3afd6;--cyan:#53dcef;--amber:#ffb657;--rose:#ff718f;--violet:#9d8cff;--green:#6fe3a5;
+--disp:'Sora',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--body)}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+nav,header,main,footer{position:relative;z-index:1}
+.wrap{max-width:1140px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:#0a0f22e8;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;align-items:center;overflow-x:auto;white-space:nowrap;padding-block:12px}
+nav a{color:var(--mute);text-decoration:none;font-size:13.5px}nav a:hover{color:var(--cyan)}
+nav b{font:700 16px var(--disp);color:var(--ink);margin-right:auto}
+h1,h2,h3{font-family:var(--disp);line-height:1.18;text-wrap:balance;margin:0 0 10px}
+h1{font-size:clamp(34px,6vw,64px);letter-spacing:-.02em}h2{font-size:clamp(25px,3.4vw,36px)}h3{font-size:18px}
+h1 span{color:var(--cyan)}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:24px;align-items:center;padding-block:44px}
+.hero>*{min-width:0}#brain{width:100%;height:440px;display:block;cursor:grab;touch-action:pan-y}
+section{padding-block:52px;border-top:1px solid var(--line)}
+.crit{font:500 13px var(--mono);color:var(--amber);margin-bottom:6px}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.panel{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0;box-shadow:0 14px 34px #0006}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 13px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--cyan)}
+button.go{background:var(--cyan);color:#05202a;border-color:var(--cyan);font-weight:600}
+.cta{display:inline-block;background:var(--amber);color:#2a1700;padding:11px 20px;border-radius:10px;font-weight:600;text-decoration:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+input[type=range]{padding:0;accent-color:var(--cyan)}
+canvas.stage{width:100%;display:block;border-radius:10px;background:#070b1a;touch-action:none}
+.why{border:1px dashed var(--violet);border-radius:10px;padding:10px 13px;margin-top:12px;font-size:13.5px;color:var(--mute)}
+.why b{color:var(--violet)}
+pre{font:12.5px/1.6 var(--mono);background:#070b1a;border-radius:10px;padding:12px;overflow:auto;margin:0;max-height:300px}
+.scroll{overflow:auto;max-height:320px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 9px;text-align:left}th{color:var(--cyan);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:12px}
+.stats div{font-size:12.5px;color:var(--mute)}.stats b{display:block;font:600 22px var(--mono);color:var(--amber)}
+.facts label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:300px;margin:0 auto 12px;transform:perspective(700px) rotateX(24deg)}
+.ttt button{aspect-ratio:1;font:700 34px var(--disp);box-shadow:0 8px 0 #05081a;position:relative}
+.ttt button small{position:absolute;inset:auto 0 4px;font:11px var(--mono);color:var(--mute)}
+.chat{height:250px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{padding:8px 12px;border-radius:12px;max-width:85%;background:#1b264c}.msg.me{align-self:flex-end;background:#14525f}
+details{border-bottom:1px solid var(--line);padding:9px 0}summary{cursor:pointer;font-weight:600}
+footer{border-top:1px solid var(--line);padding-block:30px;color:var(--mute)}
+@media(max-width:820px){.hero,.split{grid-template-columns:minmax(0,1fr)}#brain{height:300px}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<nav><div class="wrap"><b>NeuroVerse</b><a href="#concepts">Concepts</a><a href="#math">Math</a><a href="#kr">Reasoning</a><a href="#search">Search</a><a href="#optim">Optimization</a><a href="#ml">Algorithms</a><a href="#labs">Labs</a><a href="#exp">Experiments</a><a href="#apps">Applications</a><a href="#docs">Docs and viva</a></div></nav>
+<header class="wrap hero">
+<div><div class="crit">CS 205 Artificial Intelligence · CASPAM Website Competition</div>
+<h1>Watch an AI <span>think</span>, then ask it why.</h1>
+<p class="lead">NeuroVerse is an interactive AI laboratory. Search, reasoning, game playing and learning all run live in your browser, written from scratch, and every decision comes with its explanation.</p>
+<a class="cta" href="#search">Start the 3D search lab</a></div>
+<canvas id="brain" aria-label="Rotating 3D neural network with signals travelling between neurons"></canvas>
+</header>
+<main>
+<section id="concepts"><div class="wrap"><div class="crit">Criterion 1 · Course content and concepts · 10 marks</div><h2>An intelligent agent in action</h2>
+<p class="lead">A vacuum agent perceives its room, applies a rule and acts. Click a room to add dirt, then run the agent.</p>
+<div class="split"><div class="panel"><canvas class="stage" id="vac" height="260"></canvas>
+<div class="row" style="margin-top:12px"><button class="go" id="vacRun">Run agent</button><button id="vacDirt">Scatter dirt</button><select id="vacType" aria-label="Agent type"><option value="model">Model-based reflex agent</option><option value="simple">Simple reflex agent</option></select></div>
+<div class="stats"><div>Actions<b id="vacN">0</b></div><div>Cleaned<b id="vacC">0</b></div><div>Performance score<b id="vacS">0</b></div></div>
+<div class="why"><b>Why this action?</b> <span id="vacWhy">Press Run agent.</span></div></div>
+<div class="panel"><h3>PEAS description</h3><table><tr><th>Performance</th><td>+10 per room cleaned, −1 per action</td></tr><tr><th>Environment</th><td>Six rooms in a row</td></tr><tr><th>Actuators</th><td>Move left, move right, suck, stop</td></tr><tr><th>Sensors</th><td>Location, dirt in current room</td></tr></table>
+<h3 style="margin-top:18px">Environment properties</h3><table><tr><td>Partially observable</td><td>Deterministic</td></tr><tr><td>Sequential</td><td>Static while running</td></tr><tr><td>Discrete</td><td>Single agent</td></tr></table>
+<p style="color:var(--mute);font-size:13.5px">The simple reflex agent has no memory, so it keeps walking even when every room is clean. The model-based agent remembers visited rooms and stops.</p></div></div></div></section>
+
+<section id="math"><div class="wrap"><div class="crit">Criterion 2 · Mathematical and logical foundations · 10 marks</div><h2>Logic, probability and calculus</h2>
+<p class="lead">The three tools behind the rest of this site.</p>
+<div class="grid">
+<div class="panel"><h3>Truth table generator</h3><div class="row"><input id="logic" value="(P -> Q) & P -> Q" aria-label="Logical formula" style="flex:1;min-width:0"><button class="go" id="logicRun">Evaluate</button></div>
+<p style="font-size:12.5px;color:var(--mute);margin:0 0 8px">Operators: ! not, &amp; and, | or, -&gt; implies, &lt;-&gt; iff</p><div class="scroll" id="truth"></div><div class="why" id="verdict"></div></div>
+<div class="panel"><h3>Bayes' theorem: spam filter</h3><p style="font-size:13.5px;color:var(--mute)">A message contains the word "prize". How likely is it spam?</p>
+<label>P(spam) <b id="v1"></b><br><input type="range" id="b1" min="1" max="99" value="20"></label><br>
+<label>P("prize" | spam) <b id="v2"></b><br><input type="range" id="b2" min="1" max="99" value="60"></label><br>
+<label>P("prize" | not spam) <b id="v3"></b><br><input type="range" id="b3" min="1" max="99" value="5"></label>
+<div class="stats"><div>P(spam | "prize")<b id="bayes"></b></div></div><pre id="bayesF"></pre></div>
+<div class="panel"><h3>3D gradient descent</h3><canvas class="stage" id="surf" height="300" aria-label="3D loss surface; drag to rotate"></canvas>
+<div class="row" style="margin-top:10px"><button class="go" id="gdRun">Drop a ball</button><label>Learning rate <b id="lrv"></b> <input type="range" id="lr" min="1" max="60" value="12"></label></div>
+<div class="why" id="gdWhy"><b>Rule:</b> θ ← θ − η∇L(θ). Drag the surface to rotate it.</div></div>
+</div></div></section>
+
+<section id="kr"><div class="wrap"><div class="crit">Criterion 3 · Knowledge representation and reasoning · 10 marks</div><h2>Rule-based expert system: computer troubleshooter</h2>
+<p class="lead">Tick the symptoms you observe. The inference engine reasons with IF–THEN rules and shows each rule it fires.</p>
+<div class="grid"><div class="panel"><h3>1. Observed facts</h3><div class="facts" id="facts"></div>
+<div class="row" style="margin-top:14px"><button class="go" id="fc">Forward chain</button><button id="clearF">Clear</button></div>
+<div class="row"><select id="goal" aria-label="Goal to prove"></select><button id="bc">Backward chain (prove goal)</button></div></div>
+<div class="panel"><h3>2. Reasoning trace</h3><pre id="trace">Tick some symptoms, then run an inference.</pre><div class="why" id="concl"><b>Conclusion:</b> none yet.</div></div>
+<div class="panel"><h3>3. Knowledge base</h3><pre id="kb"></pre></div></div></div></section>
+
+<section id="search"><div class="wrap"><div class="crit">Criterion 4 · Search algorithms · 10 marks &nbsp;|&nbsp; Criterion 7 · Visualization</div><h2>3D search visualizer</h2>
+<p class="lead">Click a tile to cycle floor → wall → mud (cost 5). Drag to rotate the world. Blue is explored, amber is the final path.</p>
+<div class="split"><div class="panel"><canvas class="stage" id="maze" height="460" aria-label="3D grid maze"></canvas></div>
+<div class="panel"><div class="row"><select id="algo" aria-label="Algorithm"><option>A*</option><option>BFS</option><option>DFS</option><option>Uniform cost</option><option>Greedy best-first</option></select><button class="go" id="solve">Run search</button></div>
+<div class="row"><button id="mazeGen">Random maze</button><button id="mazeClear">Clear</button></div>
+<div class="stats"><div>Nodes expanded<b id="sN">–</b></div><div>Path cost<b id="sC">–</b></div><div>Path steps<b id="sL">–</b></div></div>
+<div class="why" id="sWhy"></div></div></div></div></section>
+
+<section id="optim"><div class="wrap"><div class="crit">Criterion 4 · Optimization algorithms</div><h2>Delivery tour optimizer</h2>
+<p class="lead">The Travelling Salesman Problem: find a short round trip through all stops. Compare a genetic algorithm with simulated annealing.</p>
+<div class="split"><div class="panel"><canvas class="stage" id="tsp" height="360"></canvas></div>
+<div class="panel"><div class="row"><select id="opt" aria-label="Optimizer"><option value="ga">Genetic algorithm</option><option value="sa">Simulated annealing</option></select><button class="go" id="tspRun">Start</button><button id="tspNew">New stops</button></div>
+<div class="stats"><div>Iteration<b id="tI">0</b></div><div>Best length<b id="tB">–</b></div><div>Improvement<b id="tP">–</b></div></div>
+<canvas class="stage" id="tspChart" height="130" style="margin-top:12px"></canvas><div class="why" id="tWhy"></div></div></div></div></section>
+
+<section id="ml"><div class="wrap"><div class="crit">Criterion 5 · AI algorithm implementation · 10 marks</div><h2>Algorithms written from scratch</h2>
+<p class="lead">No AI library or external API is used. The chatbot is a Naive Bayes classifier trained in your browser.</p>
+<div class="grid"><div class="panel"><h3>Naive Bayes chatbot</h3><div class="chat" id="chat" aria-live="polite"></div>
+<form class="row" id="chatForm"><input id="chatIn" placeholder="Ask: how does A star work?" aria-label="Message" style="flex:1;min-width:0"><button class="go">Send</button></form>
+<div class="why" id="botWhy"><b>Classifier:</b> intent probabilities appear here.</div></div>
+<div class="panel"><h3>K-means clustering</h3><canvas class="stage" id="km" height="290"></canvas>
+<div class="row" style="margin-top:10px"><button class="go" id="kmStep">Next step</button><button id="kmNew">New data</button><label>K <select id="kmK"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></div>
+<div class="why" id="kmWhy"></div></div></div></div></section>
+
+<section id="labs"><div class="wrap"><div class="crit">Criterion 6 · Interactive AI laboratories · 10 marks</div><h2>Game studio and neural playground</h2>
+<p class="lead">Play against minimax, then train your own neural network.</p>
+<div class="grid"><div class="panel"><h3>Tic-tac-toe vs minimax</h3><p style="font-size:13.5px;color:var(--mute);margin:0 0 6px">You are X. Small numbers are the AI's score for each move.</p>
+<div class="ttt" id="ttt"></div><div class="row" style="justify-content:center"><button class="go" id="tttNew">New game</button><button id="tttFirst">AI starts</button><label><input type="checkbox" id="ab" checked> Alpha-beta pruning</label></div>
+<div class="why" id="tttWhy"></div></div>
+<div class="panel"><h3>Neural network playground</h3><canvas class="stage" id="nn" height="300"></canvas>
+<div class="row" style="margin-top:10px"><select id="ds" aria-label="Dataset"><option value="xor">XOR</option><option value="circle">Circle</option><option value="spiral">Spiral</option><option value="blobs">Two blobs</option></select><label>Neurons per layer <select id="hid"><option>2</option><option>4</option><option selected>8</option><option>12</option></select></label><button class="go" id="nnRun">Train</button><button id="nnReset">Reset</button></div>
+<div class="stats"><div>Epoch<b id="nE">0</b></div><div>Loss<b id="nL">–</b></div><div>Test accuracy<b id="nA">–</b></div></div>
+<div class="why"><b>How it learns:</b> 2 inputs → two tanh layers → sigmoid output. Backpropagation computes the gradient of cross-entropy loss. Circles are training points, squares are unseen test points.</div></div></div></div></section>
+
+<section id="exp"><div class="wrap"><div class="crit">Criterion 8 · Experimentation and performance evaluation · 10 marks</div><h2>Run the experiments</h2>
+<p class="lead">Fresh measurements on your machine. Each search algorithm solves the same random mazes.</p>
+<div class="panel" style="margin-bottom:18px"><div class="row"><h3 style="margin:0 auto 0 0">Experiment 1: search algorithms</h3><label>Mazes <select id="trials"><option>20</option><option selected>50</option><option>200</option></select></label><button class="go" id="bench">Run experiment</button><button id="csv">Copy CSV</button></div>
+<div class="scroll" id="benchT"></div><canvas class="stage" id="benchC" height="210" style="margin-top:12px"></canvas><div class="why" id="benchWhy"><b>Hypothesis:</b> A* expands fewer nodes than uniform cost search while finding equally cheap paths.</div></div>
+<div class="grid"><div class="panel"><div class="row"><h3 style="margin:0 auto 0 0">Experiment 2: pruning</h3><button class="go" id="e2">Run</button></div><div id="e2out" class="why">Counts positions examined for the first move on an empty board.</div></div>
+<div class="panel"><div class="row"><h3 style="margin:0 auto 0 0">Experiment 3: network size</h3><button class="go" id="e3">Run</button></div><div id="e3out" class="why">Trains on the circle dataset with 2, 4, 8 and 12 neurons per layer.</div></div></div></div></section>
+
+<section id="apps"><div class="wrap"><div class="crit">Criterion 9 · Real-world intelligent application · 5 marks</div><h2>Pakistan route planner</h2>
+<p class="lead">A* plans a route between cities using straight-line distance as its heuristic. Road lengths are illustrative estimates, not live map data.</p>
+<div class="split"><div class="panel"><canvas class="stage" id="route" height="420"></canvas></div>
+<div class="panel"><div class="row"><label>From <select id="from"></select></label><label>To <select id="to"></select></label><button class="go" id="plan">Plan route</button></div>
+<div class="stats"><div>Distance (km)<b id="rD">–</b></div><div>A* expanded<b id="rA">–</b></div><div>Uniform cost expanded<b id="rU">–</b></div></div>
+<div class="why" id="rWhy"></div></div></div></div></section>
+
+<section id="design"><div class="wrap"><div class="crit">Criteria 10 and 11 · Design, user experience, originality · 5 + 5 marks</div><h2>What makes it different</h2>
+<div class="grid"><div class="panel"><h3>Explainable by default</h3><p>Every lab answers "why": the rule that fired, the score of each move, the probability of each intent.</p></div>
+<div class="panel"><h3>Own 3D engine</h3><p>The neural network, maze and loss surface are projected to 3D with a few lines of rotation and perspective maths. No graphics library.</p></div>
+<div class="panel"><h3>Works offline</h3><p>One HTML file that opens by double-click, on a laptop or a phone. Motion is reduced for users who ask their system for that.</p></div></div></div></section>
+
+<section id="docs"><div class="wrap"><div class="crit">Criterion 12 · Documentation, presentation and viva · 5 marks</div><h2>Documentation and viva preparation</h2>
+<div class="grid"><div class="panel"><h3>Architecture</h3><pre>Interface (HTML, CSS, Canvas)
+        |
+AI engines (plain JavaScript)
+  search | inference | minimax
+  GA / SA | neural net | k-means
+  Naive Bayes
+        |
+Explanations and measurements</pre>
+<h3 style="margin-top:16px">A* pseudocode</h3><pre>open ← {start}, g(start) = 0
+while open not empty:
+  n ← node with lowest g(n) + h(n)
+  if n = goal: return path
+  for m in neighbours(n):
+    if g(n) + cost(n,m) &lt; g(m):
+      g(m) ← g(n) + cost(n,m)
+      parent(m) ← n; add m to open
+return failure</pre></div>
+<div class="panel"><h3>Viva questions</h3><div id="viva"></div></div>
+<div class="panel"><h3>Limitations</h3><p>The expert system covers a small set of faults. The chatbot knows only the topics it was trained on. Route distances are estimates. Timings vary between devices.</p><h3>Future work</h3><p>Uncertainty in rules, a larger knowledge base, and real road data.</p><h3>Reference</h3><p>S. Russell and P. Norvig, <i>Artificial Intelligence: A Modern Approach</i>.</p><h3>AI assistance</h3><p>This project was built with help from an AI tool (Claude). The developer is responsible for understanding, checking and customising it.</p></div></div></div></section>
+</main>
+<footer class="wrap" id="me"></footer>
+<script>
+/* ===== EDIT YOUR DETAILS HERE ===== */
+const STUDENT={name:'Your Name',roll:'Roll No. ___',program:'BS Artificial Intelligence, Semester III'};
+/* ===== Pure AI engines (no page code) ===== */
+const W=16,H=11,START=16*5+1,GOAL=16*5+14;
+function search(cells,algo){ // cells: 0 floor, 1 wall, 2 mud
+  const h=n=>Math.abs(n%W-GOAL%W)+Math.abs((n/W|0)-(GOAL/W|0));
+  const g=new Map([[START,0]]),par=new Map(),closed=new Set(),order=[];
+  let open=[[START,0,0]],seq=0; // node, g, sequence
+  const seen=new Set([START]);
+  while(open.length){
+    let i=0;
+    if(algo==='DFS') i=open.length-1;
+    else if(algo!=='BFS'){
+      const f=e=>algo==='A*'?e[1]+h(e[0]):algo==='Uniform cost'?e[1]:h(e[0]);
+      for(let k=1;k<open.length;k++){const a=f(open[k]),b=f(open[i]);if(a<b||(a===b&&h(open[k][0])<h(open[i][0])))i=k;}
+    }
+    const [n]=open.splice(i,1)[0];
+    if(closed.has(n))continue;
+    closed.add(n);order.push(n);
+    if(n===GOAL){const path=[n];let c=n;while(par.has(c)){c=par.get(c);path.unshift(c);}
+      return{order,path,cost:path.slice(1).reduce((s,p)=>s+(cells[p]===2?5:1),0)};}
+    const x=n%W,y=n/W|0;
+    for(const [dx,dy] of [[1,0],[0,1],[0,-1],[-1,0]]){
+      const a=x+dx,b=y+dy;if(a<0||b<0||a>=W||b>=H)continue;
+      const m=b*W+a;if(cells[m]===1||closed.has(m))continue;
+      const ng=g.get(n)+(cells[m]===2?5:1);
+      if(algo==='BFS'){if(seen.has(m))continue;seen.add(m);par.set(m,n);g.set(m,ng);}
+      else if(algo==='DFS'){par.set(m,n);g.set(m,ng);}
+      else if(algo==='Greedy best-first'){if(g.has(m))continue;par.set(m,n);g.set(m,ng);}
+      else{if(g.has(m)&&ng>=g.get(m))continue;par.set(m,n);g.set(m,ng);}
+      open.push([m,ng,++seq]);
+    }
+  }
+  return{order,path:[],cost:null};
+}
+function randomCells(){const c=Array.from({length:W*H},()=>{const r=Math.random();return r<.23?1:r<.36?2:0});c[START]=c[GOAL]=0;return c;}
+
+const FACTS={nopower:'Computer does not turn on',nocharge:'Charging light is off',fanloud:'Fan is very loud',hot:'Body feels very hot',shutdown:'Shuts down suddenly',slow:'Programs run slowly',diskfull:'Storage is almost full',beeps:'Beeps at start-up',blank:'Screen stays blank',nowifi:'No internet on this computer',others:'Other devices have internet'};
+const DERIVED={power_fault:'Power supply problem',overheating:'Computer is overheating',memory_fault:'RAM problem',display_fault:'Display or cable problem',low_space:'Low storage is slowing the system',adapter_fault:'Network adapter or settings problem',router_fault:'Router or provider problem',fix_charger:'Test the charger and power socket',fix_clean:'Clean the vents and use a hard surface',fix_ram:'Reseat or test the RAM',fix_monitor:'Connect an external monitor to test',fix_disk:'Delete or move unused files',fix_driver:'Restart and update the network driver',fix_router:'Restart the router, then contact the provider'};
+const RULES=[[['nopower','nocharge'],'power_fault'],[['fanloud','hot'],'overheating'],[['hot','shutdown'],'overheating'],[['beeps','blank'],'memory_fault'],[['blank','!beeps','!nopower'],'display_fault'],[['slow','diskfull'],'low_space'],[['nowifi','others'],'adapter_fault'],[['nowifi','!others'],'router_fault'],[['power_fault'],'fix_charger'],[['overheating'],'fix_clean'],[['memory_fault'],'fix_ram'],[['display_fault'],'fix_monitor'],[['low_space'],'fix_disk'],[['adapter_fault'],'fix_driver'],[['router_fault'],'fix_router']];
+const label=k=>k[0]==='!'?'NOT "'+label(k.slice(1))+'"':FACTS[k]||DERIVED[k];
+function forward(given){const known=new Set(given),trace=[];let changed=true;
+  while(changed){changed=false;RULES.forEach(([c,r],i)=>{
+    if(!known.has(r)&&c.every(x=>x[0]==='!'?!known.has(x.slice(1)):known.has(x))){known.add(r);changed=true;trace.push(`R${i+1} fired: ${c.map(label).join(' AND ')}\n  ⇒ ${label(r)}`);}});}
+  return{known,trace};}
+function backward(goal,given){const trace=[];
+  function prove(g,d){const pad='  '.repeat(d);
+    if(g[0]==='!'){const ok=!given.includes(g.slice(1));trace.push(pad+(ok?'✓ ':'✗ ')+label(g)+' (closed world)');return ok;}
+    if(FACTS[g]){const ok=given.includes(g);trace.push(pad+(ok?'✓ ':'✗ ')+label(g)+(ok?' (observed)':' (not observed)'));return ok;}
+    for(let i=0;i<RULES.length;i++){const[c,r]=RULES[i];if(r!==g)continue;trace.push(pad+`? ${label(g)} (try R${i+1})`);
+      if(c.every(x=>prove(x,d+1))){trace.push(pad+'✓ proved: '+label(g));return true;}}
+    trace.push(pad+'✗ cannot prove: '+label(g));return false;}
+  return{ok:prove(goal,0),trace};}
+
+/* propositional logic: recursive descent parser */
+function parseLogic(src){const t=src.replace(/\s+/g,'').match(/<->|->|[A-Za-z]|[!&|()]|./g)||[],vars=new Set();let i=0;
+  const eat=x=>t[i]===x&&++i;
+  function iff(){let a=imp();while(eat('<->')){const p=a,q=imp();a=e=>p(e)===q(e);}return a;}
+  function imp(){const a=or();if(eat('->')){const q=imp();return e=>!a(e)||q(e);}return a;}
+  function or(){let a=and();while(eat('|')){const p=a,q=and();a=e=>p(e)||q(e);}return a;}
+  function and(){let a=not();while(eat('&')){const p=a,q=not();a=e=>p(e)&&q(e);}return a;}
+  function not(){if(eat('!')){const a=not();return e=>!a(e);}if(eat('(')){const a=iff();if(!eat(')'))throw Error('Missing )');return a;}
+    const v=t[i++];if(!v||!/^[A-Za-z]$/.test(v))throw Error('Expected a variable (one letter) at token '+i);vars.add(v);return e=>e[v];}
+  const f=iff();if(i<t.length)throw Error('Unexpected "'+t[i]+'"');if(vars.size>5)throw Error('Use at most 5 variables');
+  const names=[...vars].sort(),rows=[];
+  for(let m=0;m<1<<names.length;m++){const e={};names.forEach((v,k)=>e[v]=!(m>>(names.length-1-k)&1));rows.push([...names.map(v=>e[v]),f(e)]);}
+  return{names,rows};}
+
+/* minimax */
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const winner=b=>{for(const l of LINES){const[a,c,d]=l;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];}return b.every(x=>x)?'draw':null;};
+function minimax(b,p,depth,alpha,beta,prune,stat){stat.n++;const w=winner(b);
+  if(w)return w==='O'?10-depth:w==='X'?depth-10:0;
+  let best=p==='O'?-99:99;
+  for(let i=0;i<9;i++){if(b[i])continue;b[i]=p;const s=minimax(b,p==='O'?'X':'O',depth+1,alpha,beta,prune,stat);b[i]='';
+    if(p==='O'){best=Math.max(best,s);alpha=Math.max(alpha,s);}else{best=Math.min(best,s);beta=Math.min(beta,s);}
+    if(prune&&beta<=alpha)break;}
+  return best;}
+function bestMove(b,prune){const stat={n:0},scores={};let move=-1,best=-99;
+  for(let i=0;i<9;i++){if(b[i])continue;b[i]='O';const s=minimax(b,'X',1,-99,99,prune,stat);b[i]='';scores[i]=s;if(s>best){best=s;move=i;}}
+  return{move,best,scores,n:stat.n};}
+
+/* neural network 2-h-h-1 */
+function makeData(kind,n=200){const d=[];for(let i=0;i<n;i++){let x=Math.random()*2-1,y=Math.random()*2-1,c;
+  if(kind==='xor')c=+(x*y>0);else if(kind==='circle')c=+(x*x+y*y<.45);
+  else if(kind==='spiral'){c=i%2;const r=(i/n)*.9+.05,a=r*7+c*Math.PI;x=r*Math.cos(a)+(Math.random()-.5)*.05;y=r*Math.sin(a)+(Math.random()-.5)*.05;}
+  else{c=i%2;x=(c?.45:-.45)+(Math.random()-.5)*.7;y=(c?.45:-.45)+(Math.random()-.5)*.7;}
+  d.push({x,y,c,test:Math.random()<.25});}return d;}
+function makeNet(h){const sizes=[2,h,h,1];return sizes.slice(1).map((n,l)=>Array.from({length:n},()=>({w:Array.from({length:sizes[l]},()=>(Math.random()-.5)*2),b:(Math.random()-.5)*.5})));}
+function predict(net,x,y){const acts=[[x,y]];net.forEach((layer,l)=>acts.push(layer.map(u=>{const z=u.w.reduce((s,w,i)=>s+w*acts[l][i],u.b);return l===net.length-1?1/(1+Math.exp(-z)):Math.tanh(z);})));return acts;}
+function trainEpoch(net,data,lr){let loss=0,n=0;
+  for(const p of [...data].sort(()=>Math.random()-.5)){if(p.test)continue;const a=predict(net,p.x,p.y),out=a[a.length-1][0];
+    loss-=p.c*Math.log(out+1e-9)+(1-p.c)*Math.log(1-out+1e-9);n++;
+    let delta=[out-p.c];
+    for(let l=net.length-1;l>=0;l--){const prev=l?net[l-1].map((_,i)=>delta.reduce((s,d,j)=>s+d*net[l][j].w[i],0)*(1-a[l][i]**2)):null;
+      net[l].forEach((u,j)=>{u.w=u.w.map((w,i)=>w-lr*delta[j]*a[l][i]);u.b-=lr*delta[j];});delta=prev;}}
+  return loss/n;}
+function accuracy(net,data){const t=data.filter(p=>p.test);return t.filter(p=>+(predict(net,p.x,p.y)[3][0]>.5)===p.c).length/t.length;}
+
+/* Naive Bayes intent classifier */
+const INTENTS={
+ greet:[['hello','hi there','hey','good morning','assalam o alaikum','salam'],'Hello! Ask me about search, minimax, neural networks, expert systems, genetic algorithms or this project.'],
+ astar:[['how does a star work','explain a star search','what is heuristic','a star algorithm','shortest path heuristic'],'A* expands the node with the lowest f(n) = g(n) + h(n): cost so far plus estimated cost to the goal. With an admissible heuristic it finds a cheapest path.'],
+ bfs:[['what is bfs','breadth first search','difference between bfs and dfs','what is dfs','depth first search','uninformed search'],'BFS explores level by level and finds the path with fewest steps. DFS follows one branch deeply and may return a long path.'],
+ minimax:[['what is minimax','how does the game ai play','alpha beta pruning','tic tac toe algorithm'],'Minimax assumes both players play optimally. Alpha-beta pruning skips branches that cannot change the decision.'],
+ nn:[['what is a neural network','how does learning work','explain backpropagation','gradient descent','deep learning neurons'],'A neural network is layers of weighted sums and activations. Backpropagation finds how each weight affects the loss, and gradient descent updates it.'],
+ expert:[['what is an expert system','forward chaining','backward chaining','knowledge base rules inference','knowledge representation'],'An expert system has a knowledge base and an inference engine. Forward chaining goes from facts to conclusions; backward chaining starts from a goal.'],
+ ga:[['genetic algorithm','what is mutation and crossover','simulated annealing','optimization method','travelling salesman'],'A genetic algorithm evolves candidate solutions using selection, crossover and mutation. Simulated annealing sometimes accepts worse solutions to escape local minima.'],
+ bayes:[['how do you work','what is naive bayes','are you a chatbot','what technique do you use','how do you classify'],'I am a multinomial Naive Bayes classifier with add-one smoothing. I pick the intent with the highest P(intent) times the product of P(word | intent).'],
+ thanks:[['thank you','thanks a lot','shukriya','bye','goodbye'],'You are welcome!']};
+const words=s=>s.toLowerCase().match(/[a-z]+/g)||[];
+const VOCAB=new Set(),MODEL={};
+for(const[k,[ex]] of Object.entries(INTENTS)){const c={};let t=0;ex.forEach(e=>words(e).forEach(w=>{c[w]=(c[w]||0)+1;t++;VOCAB.add(w)}));MODEL[k]={c,t,prior:ex.length};}
+function classify(text){const known=words(text).filter(w=>VOCAB.has(w));
+  const total=Object.values(MODEL).reduce((s,m)=>s+m.prior,0);
+  const sc=Object.entries(MODEL).map(([k,m])=>[k,known.reduce((s,w)=>s+Math.log(((m.c[w]||0)+1)/(m.t+VOCAB.size)),Math.log(m.prior/total))]);
+  const max=Math.max(...sc.map(s=>s[1])),z=sc.reduce((s,[,v])=>s+Math.exp(v-max),0);
+  return{known,ranked:sc.map(([k,v])=>[k,Math.exp(v-max)/z]).sort((a,b)=>b[1]-a[1])};}
+
+/* route graph */
+const CITY={Karachi:[24.86,67.01],Hyderabad:[25.40,68.36],Larkana:[27.56,68.21],Sukkur:[27.71,68.86],Quetta:[30.18,66.99],'D.G. Khan':[30.06,70.63],Multan:[30.20,71.47],Sahiwal:[30.66,73.11],Faisalabad:[31.42,73.08],Lahore:[31.55,74.34],Islamabad:[33.68,73.05],Peshawar:[34.01,71.58],'D.I. Khan':[31.83,70.90]};
+const ROADS=[['Karachi','Hyderabad'],['Karachi','Quetta'],['Hyderabad','Larkana'],['Hyderabad','Sukkur'],['Larkana','Sukkur'],['Larkana','Quetta'],['Sukkur','Multan'],['Sukkur','Quetta'],['Quetta','D.G. Khan'],['Quetta','D.I. Khan'],['D.G. Khan','Multan'],['D.G. Khan','D.I. Khan'],['Multan','Sahiwal'],['Multan','Faisalabad'],['Sahiwal','Lahore'],['Faisalabad','Lahore'],['Faisalabad','Islamabad'],['Lahore','Islamabad'],['Islamabad','Peshawar'],['D.I. Khan','Peshawar'],['D.I. Khan','Islamabad']];
+function km(a,b){const r=Math.PI/180,[p,q]=CITY[a],[s,t]=CITY[b];return 12742*Math.asin(Math.sqrt(Math.sin((s-p)*r/2)**2+Math.cos(p*r)*Math.cos(s*r)*Math.sin((t-q)*r/2)**2));}
+function route(a,b,useH){const g={[a]:0},par={},done=new Set();const open=new Set([a]);
+  while(open.size){const h=n=>useH?km(n,b):0;const n=[...open].sort((x,y)=>g[x]+h(x)-g[y]-h(y))[0];open.delete(n);done.add(n);
+    if(n===b){const path=[b];while(par[path[0]])path.unshift(par[path[0]]);return{path,d:g[b],n:done.size};}
+    for(const[u,v] of ROADS){const m=u===n?v:v===n?u:null;if(!m||done.has(m))continue;const c=g[n]+km(n,m)*1.2;if(!(m in g)||c<g[m]){g[m]=c;par[m]=n;open.add(m);}}}}
+/* ===== Interface ===== */
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={cyan:'#53dcef',amber:'#ffb657',rose:'#ff718f',violet:'#9d8cff',green:'#6fe3a5',ink:'#eaf0ff',mute:'#a3afd6'};
+function fit(cv){const h=cv._h||(cv._h=+cv.getAttribute('height')||cv.clientHeight),w=cv.clientWidth||300,d=Math.min(devicePixelRatio||1,2);
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=w*d;cv.height=h*d;cv.style.height=h+'px';}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return{g,w,h};}
+/* tiny 3D: rotate about vertical axis, tilt, then perspective */
+function proj(x,y,z,yaw,pitch,scale,cx,cy,dist){const X=x*Math.cos(yaw)-z*Math.sin(yaw),Z=x*Math.sin(yaw)+z*Math.cos(yaw);
+  const Y=y*Math.cos(pitch)-Z*Math.sin(pitch),D=y*Math.sin(pitch)+Z*Math.cos(pitch),k=dist/(dist+D);return[cx+X*k*scale,cy-Y*k*scale,D];}
+const poly=(g,p,fill,stroke)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.stroke();}};
+const dot=(g,x,y,r,f)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=f;g.fill();};
+function drag(cv,onMove,onTap){let last=null,moved=0;
+  cv.addEventListener('pointerdown',e=>{last=[e.clientX,e.clientY];moved=0;cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY];onMove(dx,dy);});
+  cv.addEventListener('pointerup',e=>{if(last&&moved<6&&onTap){const r=cv.getBoundingClientRect();onTap(e.clientX-r.left,e.clientY-r.top);}last=null;});
+  cv.addEventListener('pointercancel',()=>last=null);}
+
+/* starfield + hero 3D network */
+const stars=Array.from({length:120},()=>[Math.random(),Math.random(),Math.random()]);
+const layers=[4,7,7,5,2],nodes=[];layers.forEach((n,l)=>{for(let i=0;i<n;i++){const a=i/n*6.283,r=n>2?1:.5;nodes.push({l,x:(l-2)*.95,y:Math.sin(a)*r,z:Math.cos(a)*r});}});
+const edges=[];nodes.forEach((a,i)=>nodes.forEach((b,j)=>{if(b.l===a.l+1)edges.push([i,j,Math.random()])}));
+let yaw=.6,pitch=.25,spin=.004;const brain=$('brain');brain._h=0;
+drag(brain,(dx,dy)=>{yaw+=dx*.008;pitch=Math.max(-1,Math.min(1,pitch+dy*.005));});
+function drawHero(t){
+  const s=$('stars'),d=s.getContext('2d');if(s.width!==innerWidth||s.height!==innerHeight){s.width=innerWidth;s.height=innerHeight;}
+  d.clearRect(0,0,s.width,s.height);for(const[x,y,z] of stars){d.fillStyle=`rgba(170,190,255,${.15+z*.45})`;d.fillRect(x*s.width,(y*s.height+(calm?0:t*.006*(z+.2)))%s.height,1+z,1+z);}
+  brain._h=innerWidth<820?300:440;const{g,w,h}=fit(brain);if(!calm)yaw+=spin;
+  const P=nodes.map(n=>proj(n.x,n.y,n.z,yaw,pitch,Math.min(w/5,h/3),w/2,h/2,6));
+  edges.forEach(([i,j,ph])=>{g.strokeStyle='rgba(120,150,255,.17)';g.beginPath();g.moveTo(P[i][0],P[i][1]);g.lineTo(P[j][0],P[j][1]);g.stroke();
+    if(ph<.22){const u=(t*.0005+ph*9)%1;dot(g,P[i][0]+(P[j][0]-P[i][0])*u,P[i][1]+(P[j][1]-P[i][1])*u,2,C.amber);}});
+  nodes.map((n,i)=>i).sort((a,b)=>P[b][2]-P[a][2]).forEach(i=>{const[x,y,D]=P[i],r=Math.max(3,8-D*2),c=[C.cyan,C.violet,C.violet,C.cyan,C.rose][nodes[i].l];
+    g.shadowColor=c;g.shadowBlur=18;dot(g,x,y,r,c);g.shadowBlur=0;});}
+
+/* 1. vacuum agent */
+let dirt=[1,0,1,1,0,1],pos=0,dir=1,seenR=new Set(),vn=0,vc=0,vt=null;
+function vacDraw(){const{g,w,h}=fit($('vac')),rw=w/6;dirt.forEach((d,i)=>{const x=i*rw+5;
+  poly(g,[[x,70],[x+rw-10,70],[x+rw-10,200],[x,200]],'#16204a','#31407a');poly(g,[[x,70],[x+10,56],[x+rw,56],[x+rw-10,70]],'#24336a');
+  if(d)for(let k=0;k<7;k++)dot(g,x+(rw-10)*(.2+.6*((k*37)%10)/10),150+((k*53)%35),3,'#c99456');
+  g.fillStyle=C.mute;g.font='12px monospace';g.textAlign='center';g.fillText('Room '+(i+1),x+rw/2-5,225);});
+  const x=pos*rw+rw/2;dot(g,x,120,Math.min(22,rw/3),C.cyan);dot(g,x+dir*7,115,4,'#05202a');}
+function vacStats(){$('vacN').textContent=vn;$('vacC').textContent=vc;$('vacS').textContent=vc*10-vn;vacDraw();}
+function vacStop(){clearInterval(vt);vt=null;$('vacRun').textContent='Run agent';}
+function vacStep(){const model=$('vacType').value==='model';seenR.add(pos);let why;
+  if(dirt[pos]){dirt[pos]=0;vc++;vn++;why=`IF room ${pos+1} is dirty THEN suck.`;}
+  else if(model&&seenR.size===6){why='All rooms are visited and clean in my model, so stop.';vacStop();}
+  else{if(pos===5)dir=-1;if(pos===0)dir=1;pos+=dir;vn++;why=`Room is clean, so move ${dir>0?'right':'left'}.`;}
+  if(vn>=40){why+=' Run ended after 40 actions.';vacStop();}
+  $('vacWhy').textContent=why;vacStats();}
+$('vacRun').onclick=()=>{if(vt)return vacStop();vn=vc=0;seenR=new Set();vt=setInterval(vacStep,420);$('vacRun').textContent='Pause';};
+$('vacDirt').onclick=()=>{vacStop();dirt=dirt.map(()=>+(Math.random()<.6));seenR=new Set();vn=vc=0;vacStats();};
+$('vacType').onchange=()=>{vacStop();seenR=new Set();vn=vc=0;vacStats();};
+$('vac').onclick=e=>{const r=$('vac').getBoundingClientRect(),i=Math.min(5,(e.clientX-r.left)/r.width*6|0);dirt[i]^=1;seenR.delete(i);vacDraw();};
+
+/* 2. logic, bayes, gradient descent */
+function logic(){try{const{names,rows}=parseLogic($('logic').value);const T=rows.filter(r=>r[r.length-1]).length;
+  $('truth').innerHTML='<table><tr>'+[...names,'Result'].map(n=>`<th>${n}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>`<td style="color:${v?C.green:C.rose}">${v?'T':'F'}</td>`).join('')+'</tr>').join('')+'</table>';
+  $('verdict').innerHTML='<b>Verdict:</b> '+(T===rows.length?'Tautology (true in every row).':T===0?'Contradiction (false in every row).':`Satisfiable: true in ${T} of ${rows.length} rows.`);
+  }catch(e){$('truth').textContent='';$('verdict').textContent=e.message;}}
+$('logicRun').onclick=logic;$('logic').onkeydown=e=>{if(e.key==='Enter')logic();};
+function bayes(){const[a,b,c]=['b1','b2','b3'].map(i=>+$(i).value/100);$('v1').textContent=a.toFixed(2);$('v2').textContent=b.toFixed(2);$('v3').textContent=c.toFixed(2);
+  const e=b*a+c*(1-a),p=b*a/e;$('bayes').textContent=(p*100).toFixed(1)+'%';$('bayesF').textContent=`P(S|W) = P(W|S)P(S) / P(W)\n= ${b}×${a} / ${e.toFixed(4)}\n= ${p.toFixed(4)}`;}
+['b1','b2','b3'].forEach(i=>$(i).oninput=bayes);
+const L=(x,z)=>.18*(x*x+z*z)+.35*Math.sin(2*x)*Math.cos(2*z)+.4;
+let syaw=.7,spitch=.55,trail=[],gd=null;
+function surfDraw(){const{g,w,h}=fit($('surf')),S=Math.min(w,h)/5.2,P=(x,z,y=L(x,z))=>proj(x,y-.7,z,syaw,spitch,S,w/2,h/2,9),q=[];
+  for(let i=-10;i<10;i++)for(let j=-10;j<10;j++){const x=i*.2,z=j*.2,p=[P(x,z),P(x+.2,z),P(x+.2,z+.2),P(x,z+.2)];q.push([p.reduce((s,a)=>s+a[2],0),p,L(x+.1,z+.1)]);}
+  q.sort((a,b)=>b[0]-a[0]).forEach(([,p,v])=>poly(g,p,`hsl(${250-v*130},70%,${28+v*18}%)`,'rgba(10,15,34,.5)'));
+  g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();trail.forEach(([x,z],i)=>{const p=P(x,z,L(x,z)+.04);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.stroke();
+  if(trail.length){const[x,z]=trail[trail.length-1],p=P(x,z,L(x,z)+.08);dot(g,p[0],p[1],7,C.amber);}}
+drag($('surf'),(dx,dy)=>{syaw+=dx*.01;spitch=Math.max(.15,Math.min(1.4,spitch+dy*.008));surfDraw();});
+const lr=()=>+$('lr').value/100;const lrShow=()=>$('lrv').textContent=lr().toFixed(2);$('lr').oninput=lrShow;
+$('gdRun').onclick=()=>{clearInterval(gd);let x=Math.random()*3.6-1.8,z=Math.random()*3.6-1.8,k=0;trail=[[x,z]];
+  gd=setInterval(()=>{const gx=.36*x+.7*Math.cos(2*x)*Math.cos(2*z),gz=.36*z-.7*Math.sin(2*x)*Math.sin(2*z);
+    x=Math.max(-2,Math.min(2,x-lr()*gx));z=Math.max(-2,Math.min(2,z-lr()*gz));trail.push([x,z]);surfDraw();
+    const n=Math.hypot(gx,gz);$('gdWhy').innerHTML=`<b>Step ${++k}:</b> loss ${L(x,z).toFixed(3)}, gradient size ${n.toFixed(3)}. ${n<.02?'The gradient is near zero: a minimum (possibly only a local one).':''}`;
+    if(n<.02||k>=80)clearInterval(gd);},110);};
+
+/* 3. expert system */
+$('facts').innerHTML=Object.entries(FACTS).map(([k,v])=>`<label><input type="checkbox" id="f_${k}" value="${k}">${v}</label>`).join('');
+$('goal').innerHTML=Object.keys(DERIVED).filter(k=>!k.startsWith('fix')).map(k=>`<option value="${k}">${DERIVED[k]}</option>`).join('');
+$('kb').textContent=RULES.map(([c,r],i)=>`R${i+1}: IF ${c.map(label).join(' AND ')}\n    THEN ${label(r)}`).join('\n');
+const given=()=>[...document.querySelectorAll('#facts input:checked')].map(i=>i.value);
+$('fc').onclick=()=>{const{known,trace}=forward(given()),out=[...known].filter(k=>DERIVED[k]);
+  $('trace').textContent=trace.join('\n\n')||'No rule matched these facts.';
+  $('concl').innerHTML='<b>Conclusion:</b> '+(out.map(k=>DERIVED[k]).join(' → ')||'not enough evidence. Add more symptoms.');};
+$('bc').onclick=()=>{const g=$('goal').value,{ok,trace}=backward(g,given());$('trace').textContent=trace.join('\n');
+  $('concl').innerHTML=`<b>Goal ${ok?'proved':'not proved'}:</b> ${DERIVED[g]}`;};
+$('clearF').onclick=()=>{document.querySelectorAll('#facts input').forEach(i=>i.checked=false);$('trace').textContent='Facts cleared.';$('concl').innerHTML='<b>Conclusion:</b> none yet.';};
+
+/* 4. 3D search */
+let cells=randomCells(),res=null,step=0,myaw=.25,mp=.95,tops=[],timer=null;
+const NOTE={'A*':'Picks the lowest g + h (Manhattan distance). Optimal here because h never overestimates.','BFS':'Explores level by level. Fewest steps, but ignores mud cost.','DFS':'Follows one branch as deep as possible. Not optimal.','Uniform cost':'Picks the lowest g. Optimal, but searches in all directions.','Greedy best-first':'Picks the lowest h only. Fast, but can choose a costly path.'};
+function mazeDraw(){const{g,w,h}=fit($('maze')),S=Math.min(w/19.5,h/13),vis=new Set(res?res.order.slice(0,step):[]),path=new Set(res&&step>=res.order.length?res.path:[]);
+  const P=(x,y,z)=>proj(x-W/2,y,(H/2)-z,myaw,mp,S,w/2,h/2,34);tops=[];
+  const list=cells.map((c,n)=>[P(n%W+.5,0,(n/W|0)+.5)[2],n]).sort((a,b)=>b[0]-a[0]);
+  for(const[,n] of list){const x=n%W,z=n/W|0,c=cells[n],y=c===1?.9:path.has(n)?.35:vis.has(n)?.15:0;
+    const col=n===START?'#6fe3a5':n===GOAL?'#ff718f':c===1?'#8a7ce8':path.has(n)?'#ffb657':vis.has(n)?(c===2?'#3b7f8f':'#2f9fc4'):c===2?'#76572f':'#1c2752';
+    const q=[[x+.04,z+.04],[x+.96,z+.04],[x+.96,z+.96],[x+.04,z+.96]],top=q.map(([a,b])=>P(a,y,b)),bot=q.map(([a,b])=>P(a,-.25,b));
+    [0,1,2,3].map(i=>{const j=(i+1)%4;return[[top[i],top[j],bot[j],bot[i]],top[i][2]+top[j][2]]}).sort((a,b)=>b[1]-a[1]).forEach(([f])=>{poly(g,f,col);poly(g,f,'rgba(0,0,10,.45)');});
+    poly(g,top,col,'rgba(255,255,255,.12)');tops.push([top,n]);
+    if(n===START||n===GOAL){const p=P(x+.5,y+.6,z+.5);g.fillStyle=C.ink;g.font='600 13px sans-serif';g.textAlign='center';g.fillText(n===START?'START':'GOAL',p[0],p[1]);}}}
+const inside=(x,y,p)=>p.reduce((c,a,i)=>{const b=p[(i+3)%4];return(a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]?!c:c},false);
+function mazeReset(){clearInterval(timer);res=null;step=0;$('sN').textContent=$('sC').textContent=$('sL').textContent='–';$('sWhy').innerHTML=`<b>${$('algo').value}:</b> ${NOTE[$('algo').value]}`;mazeDraw();}
+drag($('maze'),(dx,dy)=>{myaw+=dx*.008;mp=Math.max(.45,Math.min(1.5,mp+dy*.006));mazeDraw();},(x,y)=>{
+  for(let i=tops.length-1;i>=0;i--)if(inside(x,y,tops[i][0])){const n=tops[i][1];if(n!==START&&n!==GOAL){cells[n]=(cells[n]+1)%3;mazeReset();}return;}});
+$('solve').onclick=()=>{mazeReset();res=search(cells,$('algo').value);
+  timer=setInterval(()=>{step+=calm?999:2;$('sN').textContent=Math.min(step,res.order.length);mazeDraw();
+    if(step>=res.order.length){clearInterval(timer);$('sC').textContent=res.cost??'none';$('sL').textContent=res.path.length?res.path.length-1:'none';
+      if(!res.path.length)$('sWhy').innerHTML='<b>No path exists.</b> Every route to the goal is blocked by walls.';}},35);};
+$('mazeGen').onclick=()=>{cells=randomCells();mazeReset();};$('mazeClear').onclick=()=>{cells=cells.map(()=>0);mazeReset();};$('algo').onchange=mazeReset;
+
+/* 4b. TSP */
+let stops,best,bestLen,first,pop,cur,temp,it,hist,tt=null;
+const len=t=>t.reduce((s,c,i)=>{const d=stops[t[(i+1)%t.length]];return s+Math.hypot(stops[c][0]-d[0],stops[c][1]-d[1])},0);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const flip=t=>{let a=Math.random()*t.length|0,b=Math.random()*t.length|0;if(a>b)[a,b]=[b,a];return[...t.slice(0,a),...t.slice(a,b+1).reverse(),...t.slice(b+1)];};
+function tspInit(){const base=shuffle([...stops.keys()]);pop=Array.from({length:80},()=>shuffle([...base]));cur=base;best=[...base];bestLen=first=len(base);temp=100;it=0;hist=[bestLen];}
+function gaStep(){const scored=pop.map(t=>[len(t),t]).sort((a,b)=>a[0]-b[0]),pick=()=>{let b=80;for(let k=0;k<4;k++)b=Math.min(b,Math.random()*80|0);return scored[b][1];};
+  pop=[scored[0][1],scored[1][1]];while(pop.length<80){const a=pick(),b=pick(),i=Math.random()*a.length|0,j=i+(Math.random()*(a.length-i)|0),part=a.slice(i,j+1),rest=b.filter(x=>!part.includes(x));
+    let child=[...rest.slice(0,i),...part,...rest.slice(i)];if(Math.random()<.35)child=flip(child);pop.push(child);}
+  if(scored[0][0]<bestLen){bestLen=scored[0][0];best=[...scored[0][1]];}}
+function saStep(){for(let k=0;k<30;k++){const n=flip(cur),d=len(n)-len(cur);if(d<0||Math.random()<Math.exp(-d/temp)){cur=n;if(len(cur)<bestLen){bestLen=len(cur);best=[...cur];}}temp=Math.max(.05,temp*.999);}}
+function line(cv,data,color){const{g,w,h}=fit(cv),lo=Math.min(...data),hi=Math.max(...data);g.strokeStyle=color;g.lineWidth=2;g.beginPath();
+  data.forEach((v,i)=>{const x=10+i/Math.max(1,data.length-1)*(w-20),y=h-18-(v-lo)/(hi-lo||1)*(h-36);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
+  g.fillStyle=C.mute;g.font='11px monospace';g.fillText('best length over iterations',10,11);}
+function tspDraw(){const{g,w,h}=fit($('tsp')),P=([x,y])=>[x/600*w,y/360*h];g.strokeStyle=C.cyan;g.lineWidth=2;g.beginPath();
+  [...best,best[0]].forEach((c,i)=>{const p=P(stops[c]);i?g.lineTo(...p):g.moveTo(...p);});g.stroke();stops.forEach((s,i)=>dot(g,...P(s),6,i?C.amber:C.rose));
+  $('tI').textContent=it;$('tB').textContent=bestLen.toFixed(0);$('tP').textContent=((1-bestLen/first)*100).toFixed(1)+'%';line($('tspChart'),hist,C.green);
+  $('tWhy').innerHTML=$('opt').value==='ga'?'<b>Genetic algorithm:</b> population 80, tournament selection, order-preserving crossover, 35% inversion mutation, 2 elites kept.':`<b>Simulated annealing:</b> temperature ${temp.toFixed(2)}. A worse tour is accepted with probability e^(−Δ/T).`;}
+function tspStop(){clearInterval(tt);tt=null;$('tspRun').textContent='Start';}
+$('tspRun').onclick=()=>{if(tt)return tspStop();tspInit();$('tspRun').textContent='Stop';tt=setInterval(()=>{$('opt').value==='ga'?gaStep():saStep();it++;hist.push(bestLen);tspDraw();if(it>=300)tspStop();},40);};
+const newStops=()=>{tspStop();stops=Array.from({length:22},()=>[30+Math.random()*540,30+Math.random()*300]);tspInit();tspDraw();};
+$('tspNew').onclick=newStops;$('opt').onchange=()=>{tspStop();tspInit();tspDraw();};
+
+/* 5. chatbot + k-means */
+const say=(t,me)=>{const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=1e6;};
+say('Salam! I am a small Naive Bayes bot. Ask me about an AI topic.');
+$('chatForm').onsubmit=e=>{e.preventDefault();const t=$('chatIn').value.trim();if(!t)return;$('chatIn').value='';say(t,1);
+  const{known,ranked}=classify(t),sure=known.length&&ranked[0][1]>.3;say(sure?INTENTS[ranked[0][0]][1]:'I am not sure. Try asking about A*, BFS, minimax, neural networks, expert systems or genetic algorithms.');
+  $('botWhy').innerHTML='<b>Words used:</b> '+(known.join(', ')||'none known')+'<br>'+ranked.slice(0,3).map(([k,p])=>`${k}: ${(p*100).toFixed(1)}%`).join(' · ')+(sure?'':'<br>Confidence too low to answer.');};
+let pts,cen,asg,phase,kn;const KC=[C.cyan,C.amber,C.rose,C.green,C.violet];
+function kmNew(){const k=+$('kmK').value,blob=Array.from({length:k},()=>[.15+Math.random()*.7,.15+Math.random()*.7]);
+  pts=Array.from({length:150},(_,i)=>{const b=blob[i%k];return[b[0]+(Math.random()-.5)*.24,b[1]+(Math.random()-.5)*.24];});
+  cen=shuffle([...pts]).slice(0,k);asg=[];phase=0;kn=0;kmDraw('Random points chosen as starting centroids.');}
+function kmDraw(msg){const{g,w,h}=fit($('km'));pts.forEach((p,i)=>dot(g,p[0]*w,p[1]*h,3.5,asg[i]==null?C.mute:KC[asg[i]]));
+  cen.forEach((c,i)=>{dot(g,c[0]*w,c[1]*h,10,C.ink);dot(g,c[0]*w,c[1]*h,7,KC[i]);});
+  const sse=asg.length?pts.reduce((s,p,i)=>s+(p[0]-cen[asg[i]][0])**2+(p[1]-cen[asg[i]][1])**2,0).toFixed(3):'–';$('kmWhy').innerHTML=`<b>Step ${kn}:</b> ${msg} Within-cluster error: ${sse}`;}
+$('kmStep').onclick=()=>{kn++;if(!phase){const n=pts.map(p=>{const d=cen.map(c=>(p[0]-c[0])**2+(p[1]-c[1])**2);return d.indexOf(Math.min(...d));}),same=n.join()===asg.join();asg=n;phase=1;kmDraw(same?'No point changed cluster: converged.':'Assign each point to its nearest centroid.');}
+  else{cen=cen.map((c,j)=>{const m=pts.filter((_,i)=>asg[i]===j);return m.length?[0,1].map(d=>m.reduce((s,p)=>s+p[d],0)/m.length):c;});phase=0;kmDraw('Move each centroid to the mean of its points.');}};
+$('kmNew').onclick=kmNew;$('kmK').onchange=kmNew;
+
+/* 6. game + neural net */
+let board=Array(9).fill(''),over=false,scores={};
+function tttDraw(){$('ttt').innerHTML='';board.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.style.color=v==='X'?C.cyan:C.amber;b.setAttribute('aria-label',`Square ${i+1} ${v||'empty'}`);
+  if(i in scores){const s=document.createElement('small');s.textContent=scores[i];b.appendChild(s);}b.onclick=()=>play(i);$('ttt').appendChild(b);});}
+function end(){const w=winner(board);if(w){over=true;$('tttWhy').innerHTML='<b>Game over:</b> '+(w==='draw'?'Draw. Perfect play from both sides always draws.':w==='O'?'The AI wins.':'You win.');}return w;}
+function ai(){const r=bestMove(board,$('ab').checked);board[r.move]='O';scores=r.scores;
+  $('tttWhy').innerHTML=`<b>Why square ${r.move+1}?</b> It has the best score, ${r.best} (positive: AI can force a win, 0: draw). Positions examined: ${r.n.toLocaleString()}.`;end();tttDraw();}
+function play(i){if(over||board[i])return;board[i]='X';scores={};if(end()){tttDraw();return;}ai();}
+function tttNew(){board=Array(9).fill('');over=false;scores={};$('tttWhy').innerHTML='<b>Your turn.</b> Pick a square.';tttDraw();}
+$('tttNew').onclick=tttNew;$('tttFirst').onclick=()=>{tttNew();ai();};
+let data,net,ep,nt=null;
+function nnDraw(loss){const{g,w,h}=fit($('nn'));for(let i=0;i<w;i+=8)for(let j=0;j<h;j+=8){const p=predict(net,(i+4)/w*2-1,(j+4)/h*2-1)[3][0];g.fillStyle=p>.5?`rgba(255,182,87,${(p-.5)*1.1})`:`rgba(83,220,239,${(.5-p)*1.1})`;g.fillRect(i,j,8,8);}
+  data.forEach(p=>{const x=(p.x+1)/2*w,y=(p.y+1)/2*h;g.fillStyle=p.c?C.amber:C.cyan;g.strokeStyle='#000';g.beginPath();p.test?g.rect(x-4,y-4,8,8):g.arc(x,y,3.5,0,7);g.fill();g.stroke();});
+  $('nE').textContent=ep;if(loss!=null)$('nL').textContent=loss.toFixed(3);else $('nL').textContent='–';$('nA').textContent=(accuracy(net,data)*100).toFixed(0)+'%';}
+function nnStop(){clearInterval(nt);nt=null;$('nnRun').textContent='Train';}
+function nnReset(){nnStop();net=makeNet(+$('hid').value);ep=0;nnDraw();}
+$('ds').onchange=()=>{data=makeData($('ds').value);nnReset();};$('hid').onchange=nnReset;$('nnReset').onclick=nnReset;
+$('nnRun').onclick=()=>{if(nt)return nnStop();$('nnRun').textContent='Pause';nt=setInterval(()=>{let l;for(let i=0;i<8;i++){l=trainEpoch(net,data,.03);ep++;}nnDraw(l);if(ep>=1600)nnStop();},60);};
+
+/* 8. experiments */
+let csvText='';
+$('bench').onclick=()=>{const n=+$('trials').value,algos=Object.keys(NOTE),sum=Object.fromEntries(algos.map(a=>[a,{e:0,c:0,t:0,o:0}]));let done=0,guard=0;
+  while(done<n&&guard++<n*20){const c=randomCells(),opt=search(c,'Uniform cost');if(opt.cost==null)continue;done++;
+    for(const a of algos){const t=performance.now(),r=search(c,a);sum[a].t+=performance.now()-t;sum[a].e+=r.order.length;sum[a].c+=r.cost;sum[a].o+=r.cost===opt.cost;}}
+  const rows=algos.map(a=>[a,(sum[a].e/done).toFixed(1),(sum[a].c/done).toFixed(1),(sum[a].o/done*100).toFixed(0)+'%',(sum[a].t/done).toFixed(3)]);
+  const head=['Algorithm','Avg nodes expanded','Avg path cost','Found optimal','Avg time (ms)'];
+  $('benchT').innerHTML='<table><tr>'+head.map(x=>`<th>${x}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+  csvText=[head,...rows].map(r=>r.join(',')).join('\n');
+  const{g,w,h}=fit($('benchC')),max=Math.max(...rows.map(r=>+r[1])),bw=w/rows.length;g.textAlign='center';g.font='11px sans-serif';
+  rows.forEach((r,i)=>{const bh=+r[1]/max*(h-50),x=i*bw+bw*.2;g.fillStyle=[C.cyan,C.violet,C.rose,C.green,C.amber][i];g.fillRect(x,h-24-bh,bw*.6,bh);g.fillStyle=C.ink;g.fillText(r[1],x+bw*.3,h-30-bh);g.fillText(r[0].replace(' best-first',''),x+bw*.3,h-8);});
+  const saved=(1-sum['A*'].e/sum['Uniform cost'].e)*100;
+  $('benchWhy').innerHTML=`<b>Result on ${done} solvable mazes:</b> A* expanded ${saved.toFixed(0)}% fewer nodes than uniform cost search, and found the cheapest path in ${rows[0][3]} of mazes. Bars show nodes expanded.`;};
+$('csv').onclick=()=>{const b=$('csv');if(!csvText){b.textContent='Run the experiment first';return;}
+  const fail=()=>{$('benchWhy').innerHTML='<pre></pre>';$('benchWhy').firstChild.textContent=csvText;};
+  navigator.clipboard?navigator.clipboard.writeText(csvText).then(()=>b.textContent='Copied',fail):fail();};
+$('e2').onclick=()=>{const a=bestMove(Array(9).fill(''),false).n,b=bestMove(Array(9).fill(''),true).n;
+  $('e2out').innerHTML=`Plain minimax: <b>${a.toLocaleString()}</b> positions<br>With alpha-beta: <b>${b.toLocaleString()}</b> positions<br>Saved ${((1-b/a)*100).toFixed(1)}% with the same decision quality.`;};
+$('e3').onclick=()=>{$('e3out').textContent='Training…';setTimeout(()=>{const d=makeData('circle',300);
+  $('e3out').innerHTML='<table><tr><th>Neurons per layer</th><th>Test accuracy after 150 epochs</th></tr>'+[2,4,8,12].map(k=>{const m=makeNet(k);for(let i=0;i<150;i++)trainEpoch(m,d,.03);return`<tr><td>${k}</td><td>${(accuracy(m,d)*100).toFixed(1)}%</td></tr>`;}).join('')+'</table>';},30);};
+
+/* 9. route planner */
+const names=Object.keys(CITY);['from','to'].forEach(i=>$(i).innerHTML=names.map(n=>`<option>${n}</option>`).join(''));$('from').value='Karachi';$('to').value='Islamabad';
+let rp=[];
+function routeDraw(){const{g,w,h}=fit($('route')),P=n=>[30+(CITY[n][1]-66.4)/8.6*(w-90),h-25-(CITY[n][0]-24.5)/10*(h-50)];
+  g.strokeStyle='#31407a';g.lineWidth=1.5;ROADS.forEach(([a,b])=>{g.beginPath();g.moveTo(...P(a));g.lineTo(...P(b));g.stroke();});
+  g.strokeStyle=C.amber;g.lineWidth=4;g.beginPath();rp.forEach((n,i)=>i?g.lineTo(...P(n)):g.moveTo(...P(n)));g.stroke();
+  g.font='11.5px sans-serif';names.forEach(n=>{const[x,y]=P(n);dot(g,x,y,5,rp.includes(n)?C.amber:C.cyan);g.fillStyle=C.ink;const o={Sahiwal:[-5,17],'D.G. Khan':[-30,17],Larkana:[-54,-4],Karachi:[7,13]}[n]||[7,-6];g.fillText(n,x+o[0],y+o[1]);});}
+$('plan').onclick=()=>{const a=$('from').value,b=$('to').value,r=route(a,b,true),u=route(a,b,false);rp=r.path;$('rD').textContent=Math.round(r.d);$('rA').textContent=r.n;$('rU').textContent=u.n;
+  $('rWhy').innerHTML=`<b>Route:</b> ${r.path.join(' → ')}<br>A* prefers cities with the lowest distance travelled plus straight-line distance left.`;routeDraw();};
+
+/* 12. viva */
+[['What is AI?','The study of agents that perceive their environment and choose actions to maximise a performance measure.'],['When is A* optimal?','When the heuristic is admissible (never overestimates). With a closed list, consistency is also needed; Manhattan distance is consistent here.'],['BFS vs DFS?','BFS uses a queue and finds the fewest steps. DFS uses a stack, needs less memory in tree search, and is not optimal.'],['Forward vs backward chaining?','Forward is data-driven: facts to conclusions. Backward is goal-driven: from a goal to the facts that prove it.'],['Why alpha-beta pruning?','It returns the same minimax value while skipping branches that cannot affect the choice.'],['What does backpropagation do?','It applies the chain rule to compute the gradient of the loss for every weight.'],['Why is Naive Bayes "naive"?','It assumes words are independent given the class.'],['GA vs simulated annealing?','GA evolves a population. Annealing changes one solution and accepts worse ones less often as temperature falls.'],['Is k-means supervised?','No. It groups unlabelled points, and can stop in a local minimum.'],['Which part is your own contribution?','Answer in your own words: name the parts you changed or added.']]
+.forEach(([q,a])=>$('viva').insertAdjacentHTML('beforeend',`<details><summary>${q}</summary>${a}</details>`));
+$('me').textContent=`${STUDENT.name} · ${STUDENT.roll} · ${STUDENT.program}`;
+
+function all(){vacStats();surfDraw();mazeDraw();tspDraw();kmDraw('Press Next step.');nnDraw();routeDraw();}
+logic();bayes();lrShow();newStops();kmNew();tttNew();data=makeData('xor');net=makeNet(8);ep=0;mazeReset();all();$('plan').click();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(all,150);});
+(function loop(t){drawHero(t||0);requestAnimationFrame(loop);})();
+</script>
+</body>
+</html>
